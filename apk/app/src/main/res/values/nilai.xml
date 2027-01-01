@@ -1,0 +1,5 @@
+<resources>
+  <color name="gelap">#0D1A12</color>
+  <style name="Tema" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">@color/gelap</item><item name="android:statusBarColor">@color/gelap</item><item name="android:navigationBarColor">@color/gelap</item></style>
+  <string name="pernyataan" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://salak-summit.indough-pizza.workers.dev\"}}]</string>
+</resources>

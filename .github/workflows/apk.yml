@@ -1,0 +1,30 @@
+# Merakit APK Salak Summit (belum ditandatangani) ke cabang apk-hasil. Hanya jalan kalau folder apk/ berubah.
+name: APK
+on:
+  push:
+    branches: [main]
+    paths: ['apk/**']
+permissions:
+  contents: write
+jobs:
+  rakit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14' }
+      - name: Rakit
+        run: |
+          mkdir -p /tmp/h
+          (cd apk && gradle --no-daemon assembleRelease > /tmp/h/log.txt 2>&1) || echo GAGAL >> /tmp/h/log.txt
+          cp apk/app/build/outputs/apk/release/app-release-unsigned.apk /tmp/h/ || true
+          # kalau ada APK bertanda tangan di folder apk/, periksa tanda tangannya
+          if [ -f apk/SalakSummit.apk ]; then B=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1); { ${B}apksigner verify --verbose --print-certs apk/SalakSummit.apk; ${B}aapt2 dump badging apk/SalakSummit.apk; ${B}zipalign -c -v 4 apk/SalakSummit.apk | tail -1; } > /tmp/h/periksa.txt 2>&1 || true; fi
+      - name: Simpan ke cabang apk-hasil
+        run: |
+          cd /tmp/h && git init -q -b apk-hasil && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "hasil rakitan"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-hasil
