@@ -1,6 +1,7 @@
 {
   "name": "salak-summit",
   "main": "server.js",
+  "workers_dev": true,
   "compatibility_date": "2026-06-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/ws"] },
   "durable_objects": { "bindings": [{ "name": "GUNUNG", "class_name": "Gunung" }] },
