@@ -1,0 +1,7 @@
+{
+  "name": "salak-summit",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node pasang.js", "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
