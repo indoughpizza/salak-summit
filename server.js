@@ -13,7 +13,7 @@ export default {
       if (o && new URL(o).host !== u.host) return new Response('asal tidak dikenal', { status: 403 });
       return env.GUNUNG.get(env.GUNUNG.idFromName('salak')).fetch(req);
     }
-    if (u.pathname === '/cek') return env.GUNUNG.get(env.GUNUNG.idFromName('salak')).fetch(new Request(u.origin + '/cek'));
+    if (u.pathname === '/cek') { try { return await env.GUNUNG.get(env.GUNUNG.idFromName('salak')).fetch(new Request(u.origin + '/cek')); } catch (e) { return Response.json({ salah: String(e && e.message).slice(0, 300) }); } }
     return env.ASSETS.fetch(req);
   }
 };
@@ -28,7 +28,7 @@ export class Gunung {
   }
   async fetch(req) {
     // pemeriksaan: laci yang aktif dan jumlah catatannya, tanpa data pemain
-    if (req && new URL(req.url).pathname === '/cek') return Response.json({ laci: [...LACI], isi: Object.fromEntries([...this.sql.exec('SELECT laci, COUNT(*) AS n FROM dok GROUP BY laci')].map(a => [a.laci, a.n])), online: this.P.size });
+    if (req && new URL(req.url).pathname === '/cek') { try { return Response.json({ laci: [...LACI], isi: Object.fromEntries([...this.sql.exec('SELECT laci, COUNT(*) AS n FROM dok GROUP BY laci')].map(a => [a.laci, a.n])), online: this.P.size }); } catch (e) { return Response.json({ salahObjek: String(e && e.message).slice(0, 300), online: this.P.size }); } }
     const [klien, ws] = Object.values(new WebSocketPair());
     ws.accept();
     if (this.P.size >= MAKS_PEMAIN) { ws.close(4003, 'penuh'); return new Response(null, { status: 101, webSocket: klien }); }
