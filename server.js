@@ -1,6 +1,6 @@
 // SALAK SUMMIT — server online. Satu objek "Gunung" menyimpan semua pemain yang tersambung.
 const MAKS_PEMAIN = 500, MAKS_ROOM = 16, MAKS_PESAN = 6000, MAKS_SIMPAN = 220000, JEDA = 180;
-const LACI = new Set(['papan', 'buku']);
+const LACI = new Set(['papan', 'buku', 'rombongan']);
 const namaRoom = s => typeof s === 'string' && /^[a-z0-9][a-z0-9_.-]{0,47}$/.test(s);
 const objek = d => d && typeof d === 'object' && !Array.isArray(d);
 
@@ -76,7 +76,7 @@ export class Gunung {
     if (m.t === 'e' && p.room.has(m.r) && typeof m.k === 'string' && m.k.length < 49 && s.length < MAKS_PESAN) return this.ke(m.r, { t: 'e', r: m.r, k: m.k, id: p.id, uid: p.uid, d: m.d });
     // simpanan: tiap pemain hanya bisa menulis miliknya sendiri
     if (m.t === 'tulis' && objek(m.d)) {
-      const pribadi = m.c === 'simpan'; if (!pribadi && (!LACI.has(m.c) || s.length > MAKS_PESAN)) return this.kirim(p, { t: 'ok', n: m.n, e: 1 });
+      const pribadi = m.c === 'simpan'; if (!pribadi && (!LACI.has(m.c) || s.length > (m.c === 'rombongan' ? 15000 : MAKS_PESAN))) return this.kirim(p, { t: 'ok', n: m.n, e: 1 });
       this.sql.exec('INSERT OR REPLACE INTO dok VALUES (?, ?, ?, ?)', m.c, p.uid, JSON.stringify(m.d), k);
       if (!pribadi) for (const q of this.P.values()) if (q.ikut?.has(m.c)) this.kirim(q, { t: 'd', c: m.c, id: p.uid, d: m.d });
       return this.kirim(p, { t: 'ok', n: m.n });
